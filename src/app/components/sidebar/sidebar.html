@@ -1,0 +1,147 @@
+<aside class="sidebar">
+
+    <!-- Logo -->
+    <div class="sidebar-logo">
+        <div class="logo-mark">E</div>
+        <div class="logo-text">
+            <span class="logo-name">EDY</span>
+            <span class="logo-sub">v2 · local</span>
+        </div>
+    </div>
+
+    <!-- Status orb -->
+    <div class="system-orb" [class]="statusColor" (click)="togglePanel('system')" title="Estado del sistema">
+        <div class="orb-ring"></div>
+        <div class="orb-core"></div>
+    </div>
+
+    <!-- Nav -->
+    <nav class="sidebar-nav">
+
+        <a class="nav-btn" routerLink="." routerLinkActive="nav-btn-active" [routerLinkActiveOptions]="{exact:true}"
+            title="Chat">
+            <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor">
+                <path
+                    d="M216,48H40A16,16,0,0,0,24,64V224a8,8,0,0,0,13,6.22L72,208H216a16,16,0,0,0,16-16V64A16,16,0,0,0,216,48ZM100,144a12,12,0,1,1,12-12A12,12,0,0,1,100,144Zm56,0a12,12,0,1,1,12-12A12,12,0,0,1,156,144Z" />
+            </svg>
+        </a>
+
+        <button class="nav-btn" [class.nav-btn-active]="activePanel() === 'sessions'" (click)="togglePanel('sessions')"
+            title="Sesiones">
+            <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor">
+                <path
+                    d="M232,120a104.11,104.11,0,0,1-104,104c-27.12,0-53.06-10.73-72.45-30.09a8,8,0,0,1,11.27-11.35A88.14,88.14,0,0,0,232,120ZM40.08,96a8,8,0,0,0,7.92-8.08C47.42,69.63,62.84,56,80,56a40,40,0,0,1,40,40c0,.48,0,1-.05,1.44L100.54,89.15a8,8,0,1,0-11.08,11.54l24,23.06A8,8,0,0,0,125,122c.17,0,.35,0,.52,0a8,8,0,0,0,5.65-2.35l24-24a8,8,0,0,0-11.32-11.32L132,96.69A56.33,56.33,0,0,0,80,40C54.32,40,32.62,59.41,32,84.92A8,8,0,0,0,40.08,96Z" />
+            </svg>
+        </button>
+
+        <button class="nav-btn" [class.nav-btn-active]="activePanel() === 'projects'" (click)="togglePanel('projects')"
+            title="Proyectos">
+            <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor">
+                <path
+                    d="M245,110.64A16,16,0,0,0,232,104H216V88a16,16,0,0,0-16-16H130.67L102.94,51.2A16.14,16.14,0,0,0,92.42,48H40A16,16,0,0,0,24,64V208a8,8,0,0,0,8,8H211.1a8,8,0,0,0,7.59-5.47l28.49-85.47A16.05,16.05,0,0,0,245,110.64ZM92.42,64l27.74,21a16.19,16.19,0,0,0,10.52,3H200v16H72a16,16,0,0,0-15.2,10.94L40,172.2V64Z" />
+            </svg>
+        </button>
+
+        <button class="nav-btn" [class.nav-btn-active]="activePanel() === 'system'" (click)="togglePanel('system')"
+            title="Monitor">
+            <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor">
+                <path
+                    d="M240,128a8,8,0,0,1-8,8H204.94l-37.78,75.58A8,8,0,0,1,160,216a7.93,7.93,0,0,1-7.16-4.42L95.07,100.71,63.78,159.58A8,8,0,0,1,56.94,164H24a8,8,0,0,1,0-16H52.06l37.78-75.58a8,8,0,0,1,14.31.42l57.78,110.87,31.29-58.87A8,8,0,0,1,200,120H232A8,8,0,0,1,240,128Z" />
+            </svg>
+        </button>
+
+    </nav>
+
+    <!-- Proyecto activo -->
+    @if (store.activeProject()) {
+    <div class="active-project-badge">
+        <span class="proj-dot"></span>
+        <span class="proj-name">{{ store.activeProject() }}</span>
+    </div>
+    }
+
+    <!-- Nueva sesión -->
+    <button class="new-session-btn" (click)="store.clearSession()" title="Nueva sesión">
+        <svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor">
+            <path
+                d="M224,128a96,96,0,1,1-21.95-61.09,8,8,0,1,1-12.33,10.18A80,80,0,1,0,207.6,136H168a8,8,0,0,1,0-16h48a8,8,0,0,1,8,8Z" />
+        </svg>
+    </button>
+
+</aside>
+
+<!-- Drawer -->
+@if (activePanel()) {
+<div class="side-panel">
+
+    @if (activePanel() === 'sessions') {
+    <div class="panel-header">
+        <span>Sesiones</span>
+        <button class="panel-close" (click)="togglePanel(null)">✕</button>
+    </div>
+    <div class="panel-body">
+        <p class="panel-hint">Sesión activa: {{ store.sessionId() ?? 'ninguna' }}</p>
+        <button class="panel-action-btn" (click)="store.clearSession(); togglePanel(null)">
+            Nueva sesión
+        </button>
+    </div>
+    }
+
+    @if (activePanel() === 'projects') {
+    <div class="panel-header">
+        <span>Proyectos</span>
+        <button class="panel-close" (click)="togglePanel(null)">✕</button>
+    </div>
+    <div class="panel-body">
+        @if (projects().length === 0) {
+        <p class="panel-hint">Cargando proyectos...</p>
+        }
+        @for (proj of projects(); track proj.slug) {
+        <div class="proj-item" (click)="openProject(proj.slug)">
+            <span class="proj-item-name">{{ proj.name ?? proj.slug }}</span>
+            @if (proj.stack) {
+            <span class="proj-item-stack">{{ proj.stack }}</span>
+            }
+        </div>
+        }
+    </div>
+    }
+
+    @if (activePanel() === 'system') {
+    <div class="panel-header">
+        <span>Sistema</span>
+        <button class="panel-close" (click)="togglePanel(null)">✕</button>
+    </div>
+    <div class="panel-body">
+        @if (healthLoading()) {
+        <p class="panel-hint">Verificando...</p>
+        } @else if (health()) {
+        <div class="health-grid">
+            <div class="health-row">
+                <span class="health-label">API</span>
+                <span class="health-val" [class]="'hv-' + health()!.status">{{ health()!.status }}</span>
+            </div>
+            <div class="health-row">
+                <span class="health-label">Ollama</span>
+                <span class="health-val" [class]="'hv-' + (health()!.ollama?.status ?? 'error')">
+                    {{ health()!.ollama?.status ?? '—' }}
+                </span>
+            </div>
+            <div class="health-row">
+                <span class="health-label">Base de datos</span>
+                <span class="health-val" [class]="'hv-' + (health()!.db?.status ?? 'error')">
+                    {{ health()!.db?.status ?? '—' }}
+                </span>
+            </div>
+            <div class="health-row">
+                <span class="health-label">Modelo</span>
+                <span class="health-val hv-neutral">{{ health()!.ollama?.model ?? 'edy-assistant' }}</span>
+            </div>
+        </div>
+        <button class="panel-action-btn" (click)="loadHealth()">Refrescar</button>
+        }
+    </div>
+    }
+
+</div>
+}

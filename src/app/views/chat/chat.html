@@ -1,0 +1,89 @@
+<div class="chat-shell">
+    <!-- Messages area -->
+    <div class="messages-wrap" #messagesContainer>
+        <div class="messages-inner">
+            @for (msg of messages; track trackById($index, msg)) {
+            <!-- SYSTEM message -->
+            @if (msg.role === 'system') {
+            <div class="msg msg-system"><span class="sys-prefix">// </span>{{ msg.content }}</div>
+            }
+
+            <!-- USER message -->
+            @if (msg.role === 'user') {
+            <div class="msg msg-row msg-user">
+                <div class="msg-meta">
+                    <span class="msg-label">YOU</span>
+                    <span class="msg-time">{{ msg.timestamp | date: 'HH:mm:ss' }}</span>
+                </div>
+                <div class="msg-bubble msg-bubble-user">{{ msg.content }}</div>
+            </div>
+            }
+
+            <!-- ASSISTANT message -->
+            @if (msg.role === 'assistant') {
+            <div class="msg msg-row msg-assistant">
+                <div class="msg-meta">
+                    <span class="msg-label msg-label-edy">EDY</span>
+                    <span class="msg-time">{{ msg.timestamp | date: 'HH:mm:ss' }}</span>
+                    @if (msg.isStreaming) {
+                    <span class="streaming-badge">
+                        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                    </span>
+                    }
+                </div>
+                <div class="msg-bubble msg-bubble-edy">
+                    <span [innerHTML]="msg.content | linebreaks"></span>
+                    @if (msg.isStreaming) {
+                    <span class="cursor-blink">▌</span>
+                    }
+                </div>
+                @if (msg.action) {
+                <div class="msg-action"><span class="action-icon">⚡</span> {{ msg.action }}</div>
+                }
+            </div>
+            }
+            }
+        </div>
+    </div>
+
+    <!-- Slash command menu -->
+    @if (showSlashMenu()) {
+    <div class="slash-menu" role="listbox">
+        <div class="slash-menu-header">Comandos disponibles</div>
+        @for (cmd of slashResults(); track cmd.trigger; let i = $index) {
+        <div class="slash-item" [class.slash-item-active]="i === slashMenuIndex()" (click)="selectSlashCommand(cmd)"
+            (mouseenter)="slashMenuIndex.set(i)" role="option">
+            <span class="slash-trigger">{{ cmd.trigger }}</span>
+            <div class="slash-info">
+                <span class="slash-label">{{ cmd.label }}</span>
+                <span class="slash-desc">{{ cmd.description }}</span>
+            </div>
+            <span class="slash-cat" [class]="categoryColor(cmd.category)">
+                {{ cmd.category }}
+            </span>
+        </div>
+        }
+    </div>
+    }
+
+    <!-- Input bar -->
+    <div class="input-shell">
+        <div class="input-row">
+            <span class="input-prefix">›</span>
+            <input #inputEl class="chat-input" type="text" [value]="inputText()" (input)="onInput($event)"
+                (keydown)="onKeydown($event)" placeholder="Escribe un mensaje o '/' para comandos..."
+                [disabled]="isStreaming" autocomplete="off" spellcheck="false" />
+            <button class="send-btn" [disabled]="isStreaming || !inputText().trim()" (click)="send()"
+                aria-label="Enviar">
+                <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor">
+                    <path
+                        d="M231.4,44.34s0,0,0,0a8,8,0,0,0-8.61-1.8L27.15,108.63a8,8,0,0,0,.43,15.08l89.4,28.8,28.8,89.4a7.92,7.92,0,0,0,7.59,5.47c.17,0,.35,0,.52,0a7.93,7.93,0,0,0,7.56-5.49L233.2,52.94A8,8,0,0,0,231.4,44.34Z" />
+                </svg>
+            </button>
+        </div>
+        <div class="input-hint">
+            <kbd>/</kbd> comandos &nbsp;·&nbsp; <kbd>↑↓</kbd> navegar &nbsp;·&nbsp;
+            <kbd>Enter</kbd> enviar &nbsp;·&nbsp; <kbd>Esc</kbd> cerrar menú
+        </div>
+    </div>
+</div>
